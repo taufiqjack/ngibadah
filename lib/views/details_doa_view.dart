@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:monggo_sholat/views/doa_view.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:monggo_sholat/cores/component/color_constant.dart';
+import 'package:monggo_sholat/widgets/ui_kit.dart';
 
 class DetailDoaView extends StatefulWidget {
   final String? nama;
@@ -22,59 +23,50 @@ class DetailDoaViewState extends State<DetailDoaView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.green.shade800,
-          leading: InkWell(
-            onTap: () {
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => DoaView(),
-                  ));
-            },
-            child: Icon(Icons.arrow_back),
-          ),
-          title: Text('${widget.nama}'),
-        ),
-        body: Padding(
-          padding: EdgeInsets.all(20),
-          child: Container(
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(8),
-                    topRight: Radius.circular(8),
-                    bottomLeft: Radius.circular(50),
-                    bottomRight: Radius.circular(50)),
-                color: Colors.white),
-            child: Padding(
-              padding: EdgeInsets.only(top: 10, bottom: 10),
-              child: SingleChildScrollView(
-                  child: ListTile(
-                title: Text(
-                  '${widget.lafal},',
-                  textAlign: TextAlign.end,
-                  style: TextStyle(fontSize: 15),
+      appBar: AppBar(title: const Text('Doa')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        children: [
+          GradientBanner(title: '${widget.nama}'),
+          const SizedBox(height: 12),
+          AppCard(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  '${widget.lafal}',
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                      fontSize: 24, height: 2, color: context.colors.ink),
                 ),
-                subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${widget.latin}',
-                        style: TextStyle(fontStyle: FontStyle.italic),
-                      ),
-                      SizedBox(
-                        height: 5,
-                      ),
-                      Text(
-                        'Arti : ${widget.arti}',
-                      ),
-                      SizedBox(
-                        height: 5,
-                      ),
-                    ]),
-              )),
+                const SizedBox(height: 16),
+                Text(
+                  '${widget.latin}',
+                  style: TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      fontStyle: FontStyle.italic,
+                      color: context.colors.accent),
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Divider(height: 1, color: context.colors.line),
+                ),
+                Text('Artinya',
+                    style:
+                        TextStyle(fontSize: 12, color: context.colors.muted)),
+                const SizedBox(height: 4),
+                Text(
+                  '${widget.arti}',
+                  style: TextStyle(
+                      fontSize: 14, height: 1.5, color: context.colors.ink),
+                ),
+              ],
             ),
           ),
-        ));
+        ],
+      ),
+    );
   }
 }

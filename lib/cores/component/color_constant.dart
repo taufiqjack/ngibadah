@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const Color white = Color(0xFFFFFFFF);
 const Color whiteTwo = Color(0xFFFAFAFA);
@@ -42,3 +42,58 @@ const Color orange = Color(0xFFFFA500);
 const Color orangeTwo = Color(0xFF93681A);
 const Color blue = Color(0xFF3669C9);
 const Color transparent = Colors.transparent;
+
+/// Brand identity. Used as a fill behind white text in both themes.
+const Color brand = Color(0xFF477C68);
+const Color brandDeep = Color(0xFF35604F);
+
+/// Theme-dependent colors. Read them with `context.colors`.
+class AppColors {
+  final Color background;
+  final Color card;
+
+  /// Brand-colored text and icons, lightened in dark mode for contrast.
+  final Color accent;
+
+  /// Tinted fill for badges and inactive pills.
+  final Color soft;
+  final Color ink;
+  final Color muted;
+  final Color line;
+
+  const AppColors._({
+    required this.background,
+    required this.card,
+    required this.accent,
+    required this.soft,
+    required this.ink,
+    required this.muted,
+    required this.line,
+  });
+
+  static const light = AppColors._(
+    background: Color(0xFFF6F7F2),
+    card: Color(0xFFFFFFFF),
+    accent: brand,
+    soft: Color(0xFFE6EFEA),
+    ink: Color(0xFF19382E),
+    muted: Color(0xFF66776F),
+    line: Color(0xFFE2E7E0),
+  );
+
+  static const dark = AppColors._(
+    background: Color(0xFF19382E),
+    card: Color(0xFF23483C),
+    accent: Color(0xFF9FD0BC),
+    soft: Color(0xFF2F5A4B),
+    ink: Color(0xFFF6F7F2),
+    muted: Color(0xFFAFC4BB),
+    line: Color(0xFF38604F),
+  );
+}
+
+extension AppColorsContext on BuildContext {
+  AppColors get colors => Theme.of(this).brightness == Brightness.dark
+      ? AppColors.dark
+      : AppColors.light;
+}

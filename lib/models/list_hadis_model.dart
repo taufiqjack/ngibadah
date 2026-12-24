@@ -15,6 +15,13 @@ class HadisLocalModel {
     available = json['available'];
   }
 
+  /// The API names these fields differently from the local table.
+  HadisLocalModel.fromApi(Map<String, dynamic> json) {
+    name = json['name'];
+    id = json['slug'];
+    available = json['total'];
+  }
+
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
     data['name'] = name;

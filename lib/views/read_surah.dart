@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:monggo_sholat/core/view_state.dart';
 import 'package:monggo_sholat/core/viewmodel/home_viewmodel.dart';
+import 'package:monggo_sholat/cores/component/color_constant.dart';
+import 'package:monggo_sholat/models/read_surah_model.dart';
 import 'package:monggo_sholat/views/base_view.dart';
+import 'package:monggo_sholat/widgets/ui_kit.dart';
 
 class ReadSurah extends StatefulWidget {
   final String? arti;
@@ -17,225 +18,75 @@ class ReadSurah extends StatefulWidget {
 
 class _ReadSurahState extends State<ReadSurah> {
   @override
-  void initState() {
-    print('${widget.index}');
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return BaseView<HomeViewModel>(
       onModelReady: (data) {
         data.getDetailSurah(widget.index, context);
       },
-      builder: (context, data, child) => Scaffold(
-        backgroundColor: Colors.grey[100],
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          centerTitle: true,
-          title: data.surahDetail == null
-              ? null
-              : Text(
-                  '${data.surahDetail!.name}',
-                  style: TextStyle(color: Colors.black45),
-                  textAlign: TextAlign.center,
+      builder: (context, data, child) {
+        final surah = data.surahDetail;
+        return Scaffold(
+          appBar: AppBar(title: Text(surah?.name ?? '')),
+          body: surah == null
+              ? data.state == ViewState.busy
+                  ? const LoadingView()
+                  : EmptyView(
+                      onRetry: () => data.getDetailSurah(widget.index, context))
+              : ListView.separated(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  itemCount: surah.ayahs!.length + 1,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, i) =>
+                      i == 0 ? _header(surah) : _ayah(surah.ayahs![i - 1]),
                 ),
-          leading: GestureDetector(
-            onTap: () {
-              Navigator.pop(context);
-            },
-            child: Icon(FontAwesomeIcons.arrowLeft, color: Colors.black45),
-          ),
-        ),
-        body: data.surahDetail == null
-            ? Center(
-                child: CircularProgressIndicator(),
-              )
-            : Stack(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.only(top: 10, left: 50, right: 50),
-                    child: Container(
-                      height: 120,
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          color: Color.fromARGB(255, 135, 197, 203)),
-                      child: Center(
-                        child: Column(
-                          children: [
-                            Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/images/icon_islamic2.png',
-                                  color: Colors.white,
-                                  height: 40,
-                                ),
-                                Text(
-                                  '${data.surahDetail!.number}',
-                                  style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 11),
-                                ),
-                              ],
-                            ),
-                            SizedBox(
-                              height: 5,
-                            ),
-                            Text(
-                              '${data.surahDetail!.name}',
-                              style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white),
-                            ),
-                            Text(
-                              '${widget.arti}',
-                              style:
-                                  TextStyle(fontSize: 12, color: Colors.white),
-                            ),
-                            SizedBox(
-                              height: 10,
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  '${data.surahDetail!.revelation} -',
-                                  style: TextStyle(color: Colors.white),
-                                ),
-                                SizedBox(
-                                  width: 5,
-                                ),
-                                Text(
-                                  ' ${data.surahDetail!.numberOfAyahs} ayat',
-                                  style: TextStyle(
-                                      fontSize: 12, color: Colors.white),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(top: 130, left: 30, right: 30),
-                    child: HtmlWidget(
-                      "<div style='text-align:center;'><span style='font-size: medium;'><span class='messageBody' data-ft='{&quot;type&quot;:3}'><span dir='rtl'>ب&#1616;س&#1618;ــــــــــــــــم&#1616; اﷲ&#1616;الر&#1614;&#1617;ح&#1618;م&#1614;ن&#1616; اار&#1614;&#1617;ح&#1616;يم</span></span></span></div><br/>",
-                      textStyle:
-                          TextStyle(color: Colors.blue.shade400, fontSize: 16),
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(20, 160, 20, 20),
-                    child: ListView.builder(
-                        itemCount: data.surahDetail!.ayahs!.length,
-                        itemBuilder: (BuildContext context, int i) {
-                          final quran = data.surahDetail!.ayahs![i];
-                          return Column(
-                            children: [
-                              SizedBox(
-                                height: 5,
-                              ),
-                              Container(
-                                height: 30,
-                                decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
-                                    color: Colors.white),
-                                child: Padding(
-                                  padding: EdgeInsets.only(left: 10, right: 10),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Container(
-                                        height: 20,
-                                        width: 20,
-                                        decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(10),
-                                            color: Colors.blueGrey),
-                                        child: Center(
-                                          child: Text(
-                                            '${quran.number!.inSurah}',
-                                            style:
-                                                TextStyle(color: Colors.white),
-                                          ),
-                                        ),
-                                      ),
-                                      Row(
-                                        children: [
-                                          Icon(
-                                            FontAwesomeIcons.shareNodes,
-                                            size: 15,
-                                          ),
-                                          SizedBox(
-                                            width: 10,
-                                          ),
-                                          Icon(
-                                            FontAwesomeIcons.bookmark,
-                                            size: 15,
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              SizedBox(
-                                height: 10,
-                              ),
-                              Align(
-                                alignment: Alignment.topRight,
-                                child: Image.network(
-                                  '${quran.image!.primary}',
-                                ),
-                              ),
-                              // Align(
-                              //   alignment: Alignment.topRight,
-                              //   child: Text(
-                              //     '${quran.arab}',
-                              //     textAlign: TextAlign.right,
-                              //     style: GoogleFonts.nunitoSans(
-                              //         fontSize: 14,
-                              //         color: Color.fromARGB(255, 0, 32, 4)),
-                              //   ),
-                              // ),
-                              SizedBox(
-                                height: 5,
-                              ),
-                              SizedBox(
-                                height: 5,
-                              ),
-                              Align(
-                                alignment: Alignment.topLeft,
-                                child: Text(
-                                  '${quran.translation}',
-                                  style: GoogleFonts.nunitoSans(
-                                      fontSize: 14, color: Colors.black45),
-                                ),
-                              ),
-                              SizedBox(
-                                height: 5,
-                              ),
-                              Divider(
-                                height: 4,
-                                color: Colors.grey.shade400,
-                              ),
-                              SizedBox(
-                                height: 5,
-                              ),
-                            ],
-                          );
-                        }),
-                    // ]),
-                  ),
-                ],
-              ),
-      ),
+        );
+      },
     );
   }
+
+  Widget _header(ReadSurahModel surah) => Column(
+        children: [
+          GradientBanner(
+            title: '${surah.name}',
+            lines: [
+              if (widget.arti != null) widget.arti!,
+              '${surah.revelation} - ${surah.numberOfAyahs} ayat',
+            ],
+          ),
+          if (surah.bismillah != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 18, bottom: 4),
+              child: Text(
+                '${surah.bismillah!.arab}',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(fontSize: 24, color: context.colors.ink),
+              ),
+            ),
+        ],
+      );
+
+  Widget _ayah(Ayahs ayah) => AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            NumberBadge('${ayah.number!.inSurah}'),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: Text(
+                '${ayah.arab}',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                    fontSize: 24, height: 2, color: context.colors.ink),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '${ayah.translation}',
+              style: TextStyle(
+                  fontSize: 14, height: 1.5, color: context.colors.ink),
+            ),
+          ],
+        ),
+      );
 }

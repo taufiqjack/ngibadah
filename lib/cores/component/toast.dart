@@ -1,5 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:monggo_sholat/cores/component/color_constant.dart';
 import 'package:monggo_sholat/cores/component/container.dart';
@@ -13,7 +13,7 @@ void toast(ctx, String text) async {
     padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 12.0),
     decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15),
-        boxShadow: [BoxShadow(color: greyLightFour.withOpacity(0.8))]),
+        boxShadow: [BoxShadow(color: greyLightFour.withValues(alpha: 0.8))]),
     child: CommonText(
       text: text,
       color: black,

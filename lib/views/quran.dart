@@ -1,13 +1,14 @@
 import 'package:assets_audio_player/assets_audio_player.dart';
-import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:monggo_sholat/core/database/db.dart';
 import 'package:monggo_sholat/core/routes/state_route.dart';
 import 'package:monggo_sholat/core/viewmodel/home_viewmodel.dart';
+import 'package:monggo_sholat/cores/component/color_constant.dart';
+import 'package:monggo_sholat/cores/component/toast.dart';
 import 'package:monggo_sholat/models/surah_model_new.dart';
 import 'package:monggo_sholat/views/base_view.dart';
 import 'package:monggo_sholat/views/read_surah.dart';
+import 'package:monggo_sholat/widgets/ui_kit.dart';
 
 class Quran extends StatefulWidget {
   Quran({Key? key}) : super(key: key);
@@ -17,297 +18,169 @@ class Quran extends StatefulWidget {
 }
 
 class _QuranState extends State<Quran> {
-  List? quranList;
-  List? barang;
-  bool playPause = false;
+  final _player = AssetsAudioPlayer();
 
-  List<bool> playpause = [];
+  /// Index of the surah loaded in the player, or null when stopped.
+  int? _current;
+  bool _playing = false;
 
   @override
   void initState() {
     super.initState();
-    getSurahLocal();
+    _player.playlistAudioFinished.listen((_) {
+      if (mounted) setState(() => _current = null);
+    });
+  }
+
+  @override
+  void dispose() {
+    _player.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggle(int index) async {
+    if (_current == index) {
+      setState(() => _playing = !_playing);
+      await (_playing ? _player.play() : _player.pause());
+      return;
+    }
+    setState(() {
+      _current = index;
+      _playing = true;
+    });
+    try {
+      await _player.open(Audio.network('${listSurah[index].audio}'));
+    } catch (e) {
+      debugPrint('Surah audio failed: $e');
+      if (!mounted) return;
+      setState(() => _current = null);
+      toastBasic('Audio tidak dapat diputar');
+    }
+  }
+
+  Future<void> _stop() async {
+    setState(() => _current = null);
+    await _player.stop();
   }
 
   List<SurahModelNova> listSurah = [];
+  bool _loading = true;
 
-  getSurahLocal() async {
-    LocalDb.sql.getSurah().then((value) {
-      setState(() {
-        for (var data in value!) {
-          listSurah.add(SurahModelNova(
-            arti: data.arti,
-            asma: data.asma,
-            ayat: data.ayat,
-            nama: data.nama,
-            type: data.type,
-            urut: data.urut,
-            audio: data.audio,
-            nomor: data.nomor,
-            rukuk: data.rukuk,
-            keterangan: data.keterangan,
-          ));
-        }
-      });
+  /// Shows the stored list right away, then replaces it with the API's.
+  Future<void> _load(HomeViewModel model) async {
+    if (listSurah.isEmpty) {
+      setState(() => _loading = true);
+      final stored = await LocalDb.sql.getSurah();
+      if (!mounted) return;
+      if (stored != null && stored.isNotEmpty) {
+        setState(() {
+          listSurah = stored;
+          _loading = false;
+        });
+      }
+    }
+    await model.getSurah(context);
+    if (!mounted) return;
+    setState(() {
+      listSurah = model.surah ?? listSurah;
+      _loading = false;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final assetsAudioPlayer = AssetsAudioPlayer();
-
     return BaseView<HomeViewModel>(
       onModelReady: (data) {
-        data.getSurah(context);
-        playpause = List.generate(144, (_) => false);
+        // setState isn't allowed while this page is still building.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _load(data);
+        });
       },
       builder: (context, data, child) => Scaffold(
-        backgroundColor: Colors.grey[100],
-        appBar: AppBar(
-          backgroundColor: Colors.green.shade800,
-          centerTitle: true,
-          title: Row(
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(
-                child: Text(
-                  "Al - Qur'an",
-                  textAlign: TextAlign.center,
-                ),
+              const PageHeading(
+                  title: "Al-Qur'an", subtitle: 'Baca dan dengarkan murottal'),
+              Expanded(
+                child: _loading
+                    ? const LoadingView()
+                    : listSurah.isEmpty
+                        ? EmptyView(onRetry: () => _load(data))
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                            itemCount: listSurah.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox(height: 10),
+                            itemBuilder: (context, index) => _item(index),
+                          ),
               ),
             ],
           ),
-          leading: InkWell(
-            child: Icon(
-              Icons.keyboard_backspace,
-              color: Colors.white,
-            ),
-            onTap: () {
-              Go.back();
-              Go.back();
-            },
-          ),
         ),
-        body: data.surah == null
-            ? Center(
-                child: CircularProgressIndicator(),
-              )
-            : Padding(
-                padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
-                child: ListView.builder(
-                    itemCount: listSurah.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      final x = listSurah[index];
-                      return Card(
-                        child: Column(
-                          children: [
-                            ListTile(
-                              trailing: Text(
-                                '${x.asma}',
-                                style: GoogleFonts.nunitoSans(
-                                    fontSize: 18, fontWeight: FontWeight.bold),
-                              ),
-                              leading: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Image.asset('assets/images/icon_islamic.png',
-                                      height: 35),
-                                  Text(
-                                    '${x.nomor}',
-                                    style: TextStyle(
-                                        color: Colors.black54,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700),
-                                  ),
-                                ],
-                              ),
-                              title: Text('${x.nama}'),
-                              subtitle: Text(
-                                '${x.type} - ${x.ayat} ayat',
-                                style: TextStyle(fontSize: 12),
-                              ),
-                              onTap: () {
-                                print('cek index : $index');
-                                /*  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (context) => ReadSurah(
-                                              arti: x.arti,
-                                              index: index + 1,
-                                            ))); */
-
-                                Go.to(ReadSurah(
-                                  index: index + 1,
-                                  arti: x.arti,
-                                ));
-                              },
-                            ),
-                            Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  InkWell(
-                                    child: Icon(
-                                      FontAwesomeIcons.play,
-                                      size: 20,
-                                      color: Colors.pink,
-                                    ),
-                                    // child: playpause[index]
-                                    //     ? Icon(
-                                    //         Icons.stop_circle_outlined,
-                                    //         color: Colors.pink,
-                                    //       )
-                                    //     : Icon(
-                                    //         Icons.play_circle_outline,
-                                    //         color: Colors.pink,
-                                    //       ),
-                                    onTap: () async {
-                                      // togglePlayPause(x.audio, index);
-                                      assetsAudioPlayer
-                                          .open(Audio.liveStream('${x.audio}'));
-                                    },
-                                  ),
-                                  InkWell(
-                                    onTap: () async {
-                                      assetsAudioPlayer.pause();
-                                    },
-                                    child: Icon(
-                                      FontAwesomeIcons.pause,
-                                      size: 20,
-                                      color: Colors.red.shade800,
-                                    ),
-                                  ),
-                                  InkWell(
-                                    onTap: () async {
-                                      assetsAudioPlayer.stop();
-                                    },
-                                    child: Icon(
-                                      FontAwesomeIcons.stop,
-                                      size: 20,
-                                      color: Colors.green,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: 5,
-                                  ),
-                                  // Slider(
-                                  //     value: _val,
-                                  //     min: 0,
-                                  //     max: 1,
-                                  //     divisions: 100,
-                                  //     onChanged: (vol) {
-                                  //       _val = vol;
-                                  //       setState(() {
-                                  //         PerfectVolumeControl.setVolume(vol);
-                                  //         setState(() {});
-                                  //         // if (_timer != null) {
-                                  //         //   _timer!.cancel();
-                                  //         // }
-
-                                  //         // _timer = Timer(
-                                  //         //     Duration(milliseconds: 200), () {
-                                  //         //   VolumeControl.volume.asStream();
-                                  //         print('volume : $vol');
-                                  //         // });
-                                  //       });
-                                  //     })
-                                ]),
-                            SizedBox(
-                              height: 5,
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
-              ),
       ),
     );
-    //  Scaffold(
-    //   backgroundColor: Colors.grey[100],
-    //   appBar: AppBar(
-    //     backgroundColor: Colors.green.shade800,
-    //     centerTitle: true,
-    //     title: Row(
-    //       children: [
-    //         Center(
-    //           child: Text(
-    //             "Al - Qur'an",
-    //             textAlign: TextAlign.center,
-    //           ),
-    //         ),
-    //       ],
-    //     ),
-    //     leading: InkWell(
-    //       child: Icon(
-    //         Icons.keyboard_backspace,
-    //         color: Colors.white,
-    //       ),
-    //       onTap: () {
-    //         Navigator.push(
-    //             context, MaterialPageRoute(builder: (context) => MenuHome()));
-    //       },
-    //     ),
-    //   ),
-    //   body: quranList == null
-    //       ? Center(
-    //           child: CircularProgressIndicator(),
-    //         )
-    //       : Padding(
-    //           padding: EdgeInsets.fromLTRB(20, 20, 20, 20),
-    //           child: ListView.builder(
-    //               itemCount: quranList!.length,
-    //               itemBuilder: (BuildContext context, int index) {
-    //                 final x = quranList![index];
-    //                 return Card(
-    //                   child: Column(
-    //                     children: [
-    //                       ListTile(
-    //                         trailing: Text(
-    //                           '${x['nama']}',
-    //                           style: GoogleFonts.nunitoSans(
-    //                               fontSize: 16, fontWeight: FontWeight.bold),
-    //                         ),
-    //                         leading: Text('${x['nomor']}'),
-    //                         title: Text('Surah : ${x['nama_latin']}'),
-    //                         subtitle: Text('Jumlah Ayat : ${x['jumlah_ayat']}'),
-    //                         onTap: () {
-    //                           Navigator.push(
-    //                               context,
-    //                               MaterialPageRoute(
-    //                                   builder: (context) => ReadSurah(
-    //                                         surah: [x],
-    //                                         index: index,
-    //                                       )));
-    //                         },
-    //                       ),
-    //                       Row(
-    //                           mainAxisAlignment: MainAxisAlignment.center,
-    //                           children: [
-    //                             Text('Putar Murrotal'),
-    //                             SizedBox(
-    //                               width: 10,
-    //                             ),
-    //                             GestureDetector(
-    //                               child: playPause
-    //                                   ? Icon(
-    //                                       Icons.stop_circle_outlined,
-    //                                       color: Colors.pink,
-    //                                     )
-    //                                   : Icon(
-    //                                       Icons.play_circle_outline,
-    //                                       color: Colors.pink,
-    //                                     ),
-    //                               onTap: () async {
-    //                                 togglePlayPause(x);
-    //                               },
-    //                             )
-    //                           ]),
-    //                       SizedBox(
-    //                         height: 5,
-    //                       ),
-    //                     ],
-    //                   ),
-    //                 );
-    //               }),
-    //         ),
-    // );
+  }
+
+  Widget _item(int index) {
+    final x = listSurah[index];
+    final loaded = _current == index;
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+      onTap: () => Go.to(ReadSurah(
+          index: int.tryParse('${x.nomor}') ?? index + 1, arti: x.arti)),
+      child: Row(
+        children: [
+          NumberBadge('${x.nomor}'),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${x.nama}',
+                  style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: context.colors.ink),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${x.type} - ${x.ayat} ayat',
+                  style: TextStyle(fontSize: 12, color: context.colors.muted),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '${x.asma}',
+            style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: context.colors.ink),
+          ),
+          if (loaded)
+            IconButton(
+              tooltip: 'Hentikan',
+              onPressed: _stop,
+              icon:
+                  Icon(Icons.stop_circle_outlined, color: context.colors.muted),
+            ),
+          IconButton(
+            tooltip: loaded && _playing ? 'Jeda' : 'Putar',
+            onPressed: () => _toggle(index),
+            icon: Icon(
+              loaded && _playing
+                  ? Icons.pause_circle_filled
+                  : Icons.play_circle_fill,
+              color: context.colors.accent,
+              size: 30,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

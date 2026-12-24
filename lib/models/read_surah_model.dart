@@ -39,6 +39,28 @@ class ReadSurahModel {
     }
   }
 
+  /// Reads the `data` object of equran.id's `/api/v2/surat/{id}` response.
+  ReadSurahModel.fromApi(Map<String, dynamic> json) {
+    number = json['nomor'];
+    numberOfAyahs = json['jumlahAyat'];
+    name = json['namaLatin'];
+    translation = json['arti'];
+    revelation = json['tempatTurun'];
+    description = json['deskripsi'];
+    // The basmalah is the first ayah of Al-Fatihah, and At-Taubah has none.
+    if (number != 1 && number != 9) {
+      bismillah = Bismillah(arab: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ');
+    }
+    ayahs = [
+      for (final ayah in json['ayat'])
+        Ayahs(
+          number: Number(inSurah: ayah['nomorAyat']),
+          arab: ayah['teksArab'],
+          translation: ayah['teksIndonesia'],
+        ),
+    ];
+  }
+
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['number'] = this.number;

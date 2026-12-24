@@ -1,6 +1,8 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_countdown_timer/countdown_timer_controller.dart';
 import 'package:geocoding/geocoding.dart';
@@ -85,7 +87,6 @@ class DashboardController extends State<DashboardView> {
     var dzuhur = '${logg.getString('dzuhur')}';
     var asar = '${logg.getString('asar')}';
     var isya = '${logg.getString('isya')}';
-    var split = logg.getInt('split');
 
     // var partSubuh = subuh.split(':');
     // var s = Duration(
@@ -255,7 +256,7 @@ class DashboardController extends State<DashboardView> {
         .read<PrayerLocationCubit>()
         .getPrayerLoca(latitude!, longitude!, context);
     try {
-      List<Placemark> placemarks = await placemarkFromCoordinates(
+      List<Placemark> placemarks = await Geocoding().placemarkFromCoordinates(
         position.latitude,
         position.longitude,
       );
@@ -308,5 +309,5 @@ class DashboardController extends State<DashboardView> {
   }
 
   @override
-Widget build(BuildContext context) => widget.build(context, this);
+  Widget build(BuildContext context) => widget.build(context, this);
 }

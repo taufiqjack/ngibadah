@@ -3,7 +3,6 @@ import 'package:monggo_sholat/core/database/db.dart';
 import 'package:monggo_sholat/cores/extensions/date_exstension.dart';
 import 'package:monggo_sholat/models/data_sholat_model.dart';
 import 'package:monggo_sholat/models/doa_list_model.dart';
-import 'package:monggo_sholat/models/hadis_details_model.dart';
 import 'package:monggo_sholat/models/jadwal_sholat_model.dart';
 import 'package:monggo_sholat/models/list_hadis_model.dart';
 import 'package:monggo_sholat/models/surah_model_new.dart';
@@ -14,11 +13,11 @@ class SyncLocal {
   Response? response;
 
   Future getSurahLocal() async {
-    response = await dio.get(SURAH);
-    return response!.data.map((surah) {
-      print('add $surah');
-      LocalDb.sql.insertSurah(SurahModelNova.fromJson(surah));
-    }).toList();
+    response = await dio.get(LIST_QURAN);
+    await LocalDb.sql.replaceSurah([
+      for (final surah in response!.data['data'])
+        SurahModelNova.fromApi(surah),
+    ]);
   }
 
   // Future getHadisLocal() async {
@@ -41,20 +40,9 @@ class SyncLocal {
 
   Future getHadis() async {
     response = await dio.get(HADIS);
-    return response!.data['data'].map((hadis) {
-      print('hadis $hadis');
-
-      LocalDb.sql.insertHadis(HadisLocalModel.fromJson(hadis));
-    }).toList();
-  }
-
-  Future getHadisBukhari() async {
-    response = await dio.get('$HADIS/bukhari?range=1-100');
-    return response!.data['data']['hadiths'].map((hadisdetail) {
-      print('hadis detail : $hadisdetail');
-
-      LocalDb.sql.insertHadisDetail(HadisDetailsModel.fromJson(hadisdetail));
-    }).toList();
+    await LocalDb.sql.replaceHadis([
+      for (final hadis in response!.data) HadisLocalModel.fromApi(hadis),
+    ]);
   }
 
   Future getJadwal() async {

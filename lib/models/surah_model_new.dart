@@ -35,6 +35,19 @@ class SurahModelNova {
     keterangan = json['keterangan'];
   }
 
+  /// Reads one entry of equran.id's `/api/v2/surat` list.
+  SurahModelNova.fromApi(Map<String, dynamic> json) {
+    arti = json['arti'];
+    asma = json['nama'];
+    ayat = json['jumlahAyat'];
+    nama = json['namaLatin'];
+    type = json['tempatTurun'];
+    // Reciter 05 is Misyari Rasyid Al-Afasi.
+    audio = json['audioFull']['05'];
+    nomor = '${json['nomor']}';
+    keterangan = json['deskripsi'];
+  }
+
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['arti'] = this.arti;

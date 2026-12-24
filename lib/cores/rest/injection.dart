@@ -1,9 +1,9 @@
 import 'package:alice/alice.dart';
-import 'package:alice/model/alice_configuration.dart';
 import 'package:alice_dio/alice_dio_adapter.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
+import 'package:monggo_sholat/core/routes/state_route.dart';
 import 'package:monggo_sholat/cores/bloc/cubit/prayer_cubit/prayer_cubit.dart';
 import 'package:monggo_sholat/cores/bloc/cubit/prayer_location_cubit/prayer_location_cubit.dart';
 import 'package:monggo_sholat/cores/bloc/cubit/timestamp_cubit/timestamp_cubit.dart';
@@ -28,7 +28,8 @@ class Injection {
   late Dio dioDoa;
   Alice alice = Alice(
       configuration: AliceConfiguration(
-    showNotification: true,
+    navigatorKey: Go.navigatorKey,
+    showOverlayBubble: true,
   ));
 
   AliceDioAdapter aliceDioAdapter = AliceDioAdapter();

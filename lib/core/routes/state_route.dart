@@ -1,6 +1,6 @@
 // ignore_for_file: no_logic_in_create_state
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 BuildContext get globalContext {
   return Go.navigatorKey.currentContext!;

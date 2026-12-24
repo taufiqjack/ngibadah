@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:monggo_sholat/cores/extensions/date_exstension.dart';
 import 'package:monggo_sholat/models/doa_model.dart';
 import 'package:monggo_sholat/models/hadis_detail_model.dart';
-import 'package:monggo_sholat/models/hadis_model.dart';
+import 'package:monggo_sholat/models/list_hadis_model.dart';
 import 'package:monggo_sholat/models/prayer_time_model.dart';
 import 'package:monggo_sholat/models/read_surah_model.dart';
 import 'package:monggo_sholat/models/shollu_model/jadwal_sholat_model.dart';
-import 'package:monggo_sholat/models/surah/surah_model.dart';
+import 'package:monggo_sholat/models/surah_model_new.dart';
 import 'package:monggo_sholat/services/api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,54 +30,52 @@ class MenuRepo extends ChangeNotifier {
     return null;
   }
 
-  Future<List<SurahModel>?> getSurah(BuildContext context) async {
+  Future<List<SurahModelNova>?> getSurah(BuildContext context) async {
     try {
-      response = await dio.get('$LIST_QURAN');
-      notifyListeners();
-      Iterable data = response!.data;
-      List<SurahModel> listdata =
-          data.map((map) => SurahModel.fromJson(map)).toList();
-      print(' respon surah : $listdata');
-      return listdata;
-    } catch (e) {}
+      final response = await dio.get(LIST_QURAN);
+      final data = [
+        for (final item in response.data['data']) SurahModelNova.fromApi(item)
+      ];
+      await LocalDb.sql.replaceSurah(data);
+      return data;
+    } catch (e) {
+      debugPrint('getSurah failed: $e');
+    }
     return null;
   }
 
   Future<ReadSurahModel?> getDetailSurah(int id, BuildContext context) async {
     try {
-      response = await dio.get('$READ_QURAN' + '/$id');
-      notifyListeners();
-      final parser = response!.data;
-      final data = ReadSurahModel.fromJson(parser);
-      print('quranDetail : $parser');
-      return data;
-    } catch (e) {}
+      final response = await dio.get(READ_QURAN.replaceFirst('{id}', '$id'));
+      return ReadSurahModel.fromApi(response.data['data']);
+    } catch (e) {
+      debugPrint('getDetailSurah failed: $e');
+    }
     return null;
   }
 
-  Future<HadisModel?> getHadis(BuildContext context) async {
+  Future<List<HadisLocalModel>?> getHadis(BuildContext context) async {
     try {
-      response = await dio.get('$HADIS');
-      notifyListeners();
-      final parsed = response!.data;
-      final data = HadisModel.fromJson(parsed);
-      print('hadis : $parsed');
+      final response = await dio.get(HADIS);
+      final data = [
+        for (final item in response.data) HadisLocalModel.fromApi(item)
+      ];
+      await LocalDb.sql.replaceHadis(data);
       return data;
-    } catch (e) {}
+    } catch (e) {
+      debugPrint('getHadis failed: $e');
+    }
     return null;
   }
 
   Future<HadisDetailModel?> getHadisDetail(
       BuildContext context, String id) async {
     try {
-      response = await dio.get('$HADIS$id?range=1-100');
-      notifyListeners();
-      final parsed = response!.data;
-      // print('details : ${parsed['data']['hadiths']}');
-      final data = HadisDetailModel.fromJson(parsed);
-      print('detail hadis : $parsed');
-      return data;
-    } catch (e) {}
+      final response = await dio.get('$HADIS$id?limit=100');
+      return HadisDetailModel.fromApi(response.data);
+    } catch (e) {
+      debugPrint('getHadisDetail failed: $e');
+    }
     return null;
   }
 

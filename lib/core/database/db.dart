@@ -44,22 +44,15 @@ class LocalDb {
     });
   }
 
-  insertSurah(SurahModelNova model) async {
-    var row = {
-      'arti': model.arti,
-      'asma': model.asma,
-      'ayat': model.ayat,
-      'nama': model.nama,
-      'type': model.type,
-      'urut': model.urut,
-      'audio': model.audio,
-      'nomor': model.nomor,
-      'rukuk': model.rukuk,
-      'keterangan': model.keterangan,
-    };
+  /// Swaps the stored list for [models], so repeated syncs don't duplicate rows.
+  Future<void> replaceSurah(List<SurahModelNova> models) async {
     final db = await database;
-    final create = await db!.insert('Surah', row);
-    return create;
+    await db!.transaction((txn) async {
+      await txn.delete('Surah');
+      for (final model in models) {
+        await txn.insert('Surah', model.toJson());
+      }
+    });
   }
 
   Future<List<SurahModelNova>?> getSurah() async {
@@ -73,16 +66,15 @@ class LocalDb {
     return list;
   }
 
-  insertHadis(HadisLocalModel model) async {
-    var row = {
-      'name': model.name,
-      'id': model.id,
-      'available': model.available,
-    };
-
+  /// Swaps the stored list for [models], so repeated syncs don't duplicate rows.
+  Future<void> replaceHadis(List<HadisLocalModel> models) async {
     final db = await database;
-    final create = await db!.insert('Hadis', row);
-    return create;
+    await db!.transaction((txn) async {
+      await txn.delete('Hadis');
+      for (final model in models) {
+        await txn.insert('Hadis', model.toJson());
+      }
+    });
   }
 
   Future<List<HadisLocalModel>?> getHadisLocal() async {

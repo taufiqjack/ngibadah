@@ -36,8 +36,8 @@ def keystoreProperties = new Properties()
 
 android {
     namespace = "com.rencanggunung.ngibadah"
-    compileSdkVersion 36
-    ndkVersion = "27.0.12077973"
+    compileSdkVersion 37
+    // ndkVersion = "27.0.12077973"
 
     compileOptions {
         coreLibraryDesugaringEnabled true
@@ -56,7 +56,7 @@ android {
     defaultConfig {
         applicationId "com.rencanggunung.ngibadah"
         minSdkVersion flutter.minSdkVersion
-        targetSdkVersion 36
+        targetSdkVersion 37
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
     }

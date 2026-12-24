@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:monggo_sholat/cores/component/color_constant.dart';
 
 class CommonText extends StatelessWidget {

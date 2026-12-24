@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:monggo_sholat/core/database/sync_local.dart';
-import 'package:monggo_sholat/features/pages/dashboard/view/dashboard_view.dart';
+import 'package:monggo_sholat/cores/component/color_constant.dart';
 import 'package:monggo_sholat/views/menu.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,7 +15,6 @@ class _SplashScreenViewState extends State<SplashScreenView> {
   @override
   void initState() {
     super.initState();
-    SyncLocal().getHadisBukhari();
     SyncLocal().getHadis();
     SyncLocal().getSurahLocal();
     SyncLocal().getDoa();
@@ -34,7 +33,7 @@ class _SplashScreenViewState extends State<SplashScreenView> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Color.fromARGB(255, 19, 196, 134),
+      color: context.colors.background,
       child: Center(
         child: Image.asset(
           'assets/images/ngibadah_logo.png',

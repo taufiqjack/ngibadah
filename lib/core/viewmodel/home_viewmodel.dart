@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:monggo_sholat/core/view_state.dart';
 import 'package:monggo_sholat/core/viewmodel/base_viewmodel.dart';
 import 'package:monggo_sholat/locator.dart';
 import 'package:monggo_sholat/models/doa_model.dart';
 import 'package:monggo_sholat/models/hadis_detail_model.dart';
-import 'package:monggo_sholat/models/hadis_model.dart';
+import 'package:monggo_sholat/models/list_hadis_model.dart';
 import 'package:monggo_sholat/models/prayer_time_model.dart';
 import 'package:monggo_sholat/models/read_surah_model.dart';
 import 'package:monggo_sholat/models/shollu_model/jadwal_sholat_model.dart';
-import 'package:monggo_sholat/models/surah/surah_model.dart';
+import 'package:monggo_sholat/models/surah_model_new.dart';
 import 'package:monggo_sholat/repository/menu_repository.dart';
 import 'package:rflutter_alert/rflutter_alert.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -16,9 +16,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 class HomeViewModel extends BaseViewModel {
   MenuRepo menuRepo = locator<MenuRepo>();
   SholluModel? prayerSchedule;
-  List<SurahModel>? surah;
+  List<SurahModelNova>? surah;
   ReadSurahModel? surahDetail;
-  HadisModel? hadis;
+  List<HadisLocalModel>? hadis;
   HadisDetailModel? hadisDetail;
   DoaModel? doa;
   PrayerTimeModel? prayertime;
@@ -80,7 +80,7 @@ class HomeViewModel extends BaseViewModel {
           type: AlertType.error,
           style: AlertStyle(
             descStyle: TextStyle(
-              color: Colors.red.withOpacity(0.8),
+              color: Colors.red.withValues(alpha: 0.8),
             ),
           ),
           desc: prefs.getString('error'),

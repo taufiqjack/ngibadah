@@ -13,6 +13,16 @@ class HadisDetailModel {
     error = json['error'];
   }
 
+  /// The API returns the book itself, without a `data` wrapper.
+  HadisDetailModel.fromApi(Map<String, dynamic> json) {
+    data = Data(
+      name: json['name'],
+      id: json['slug'],
+      available: json['total'],
+      hadiths: [for (final item in json['items']) Hadiths.fromJson(item)],
+    );
+  }
+
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
     data['code'] = this.code;

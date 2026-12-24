@@ -1,6 +1,6 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:monggo_sholat/core/routes/state_route.dart';
 import 'package:monggo_sholat/cores/component/color_constant.dart';
 import 'package:monggo_sholat/widgets/common_textstyle.dart';
@@ -41,7 +41,7 @@ class ShadowedContainer extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             blurRadius: 8,
-            color: Colors.black.withOpacity(0.15),
+            color: Colors.black.withValues(alpha: 0.15),
             spreadRadius: 0,
           ),
         ],
@@ -87,7 +87,7 @@ showErrorDialog({
   Alert(
       context: context,
       type: AlertType.error,
-      style: AlertStyle(descStyle: TextStyle(color: red.withOpacity(0.8))),
+      style: AlertStyle(descStyle: TextStyle(color: red.withValues(alpha: 0.8))),
       desc: message,
       buttons: [
         DialogButton(
@@ -275,7 +275,7 @@ Widget containerBottomWithShadowTopWidget({required Widget child}) {
         BoxShadow(
           offset: const Offset(0, 1),
           blurRadius: 5.0,
-          color: Colors.black.withOpacity(0.3),
+          color: Colors.black.withValues(alpha: 0.3),
         ),
       ],
     ),
@@ -295,7 +295,7 @@ Widget containerTopWithShadowBottomWidget({required Widget child}) {
         BoxShadow(
           offset: const Offset(0, 1),
           blurRadius: 5.0,
-          color: Colors.black.withOpacity(0.3),
+          color: Colors.black.withValues(alpha: 0.3),
         ),
       ],
     ),
@@ -319,7 +319,7 @@ Widget containerBottomWithShadowTopType3Widget({required Widget child}) {
         BoxShadow(
           offset: const Offset(0.0, -5.0),
           blurRadius: 4.0,
-          color: Colors.black.withOpacity(0.3),
+          color: Colors.black.withValues(alpha: 0.3),
         ),
       ],
     ),

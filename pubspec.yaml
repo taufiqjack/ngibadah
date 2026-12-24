@@ -16,39 +16,39 @@ dependencies:
   dio:
   tanggal_indonesia:
   google_fonts:
-  geolocator: ^12.0.0
+  geolocator: ^14.0.1
   arabic_numbers:
   flutter_switch:
   list_tile_switch:
   provider: ^6.0.2
-  get_it: ^8.0.3
+  get_it: ^9.3.0
   flutter_countdown_timer: ^4.1.0
   shared_preferences: ^2.0.13
-  location: ^7.0.0
+  location: ^10.2.0
 
   rflutter_alert: ^2.0.4
-  fluttertoast: ^8.2.12
+  fluttertoast: ^10.0.3
   json_to_model: ^3.1.4
   quiver: ^3.0.1+1
-  font_awesome_flutter: ^10.1.0
-  flutter_widget_from_html: ^0.16.0
+  font_awesome_flutter: ^11.0.0
+  flutter_widget_from_html: ^0.18.0
   sqflite: ^2.0.2+1
   path_provider: ^2.0.9
   change_app_package_name: ^1.1.0
   hijriyah_indonesia: ^0.1.7
   flutter_bloc: ^9.1.0
   flutter_dotenv: ^6.0.0
-  geocoding: ^4.0.0
+  geocoding: ^5.1.0
   easy_localization: ^3.0.7+1
   awesome_dialog: ^3.2.1
   json_annotation: ^4.9.0
   freezed_annotation: ^3.1.0
   hive: ^2.2.3
-  freezed: ^3.2.0
+  freezed: ^4.0.3
   hive_ce_generator: ^1.9.3
   skeleton_text: ^3.0.1
   curved_progress_bar: ^1.0.3
-  alice: ^1.0.0
+  alice: ^2.0.0
   assets_audio_player:
     git:
       url: https://github.com/taufiqjack/Flutter-AssetsAudioPlayer2
