@@ -114,7 +114,9 @@ class HomeViewModel extends BaseViewModel {
   Future getPrayerTime(
       String latitude, String longitude, BuildContext context) async {
     setState(ViewState.busy);
-    prayertime = await menuRepo.getPrayerTime(context, latitude, longitude);
+    // Keep the current times if a refresh fails, e.g. when offline.
+    prayertime = await menuRepo.getPrayerTime(context, latitude, longitude) ??
+        prayertime;
     notifyListeners();
     setState(ViewState.idle);
   }

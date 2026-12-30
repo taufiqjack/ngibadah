@@ -15,13 +15,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: '.env');
   setupLocator();
   await EasyLocalization.ensureInitialized();
   await HiveStuff.init();
   Injection.init();
   Hijriyah.setLocal('id');
 
-  await dotenv.load(fileName: '.env');
   logg = await SharedPreferences.getInstance();
   runApp(
     EasyLocalization(

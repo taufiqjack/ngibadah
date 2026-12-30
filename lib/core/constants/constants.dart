@@ -7,7 +7,7 @@ const String MESSAGE = 'message';
 const String STATUSCODE = 'statuscode';
 const String CITY = 'city';
 
-const SHOLLU = 'DOMAN_SHOLLU';
+const SHOLLU = 'DOMAIN_SHOLLU';
 const SURAH = 'LIST_SURAH';
 const READQURAN = 'QURAN';
 const HADISLIST = 'HADIS_LIST';
